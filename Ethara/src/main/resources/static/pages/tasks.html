@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks • TaskFlow Pro</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">T</div>
+            <div>
+                <div class="logo-text">TaskFlow Pro</div>
+                <div class="logo-sub">Workspace</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="projects.html" class="nav-link">📁 Projects</a>
+            <a href="tasks.html" class="nav-link active">✅ Tasks</a>
+            <a href="kanban.html" class="nav-link">🗂 Kanban</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">All Tasks</div>
+                <div class="topbar-subtitle">Manage and track your team tasks</div>
+            </div>
+
+            <div class="topbar-actions">
+                <button class="btn btn-primary" onclick="openTaskModal()">+ New Task</button>
+            </div>
+        </div>
+
+        <div class="page">
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Assignee</th>
+                        <th>Due Date</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="task-table-body">
+                    <tr>
+                        <td>Design dashboard UI</td>
+                        <td><span class="badge badge-progress">In Progress</span></td>
+                        <td><span class="badge badge-danger">High</span></td>
+                        <td>Jatin</td>
+                        <td>15 May</td>
+                        <td><button class="btn btn-sm btn-danger">Delete</button></td>
+                    </tr>
+                    <tr>
+                        <td>Connect backend APIs</td>
+                        <td><span class="badge badge-done">Completed</span></td>
+                        <td><span class="badge badge-active">Medium</span></td>
+                        <td>Rahul</td>
+                        <td>18 May</td>
+                        <td><button class="btn btn-sm btn-danger">Delete</button></td>
+                    </tr>
+                    <tr>
+                        <td>Create Kanban Board</td>
+                        <td><span class="badge badge-todo">Pending</span></td>
+                        <td><span class="badge badge-active">Medium</span></td>
+                        <td>Admin</td>
+                        <td>20 May</td>
+                        <td><button class="btn btn-sm btn-danger">Delete</button></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- New Task Modal -->
+<div class="modal-overlay" id="task-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Create New Task</h3>
+            <button class="modal-close" onclick="closeTaskModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Task Title <span class="required">*</span></label>
+                <input type="text" id="task-title" class="form-control" placeholder="Enter task title">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea id="task-description" class="form-control" placeholder="Enter task description"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="task-status" class="form-control">
+                        <option value="TODO">To Do</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="IN_REVIEW">In Review</option>
+                        <option value="DONE">Done</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Priority</label>
+                    <select id="task-priority" class="form-control">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM" selected>Medium</option>
+                        <option value="HIGH">High</option>
+                        <option value="CRITICAL">Critical</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Due Date</label>
+                <input type="date" id="task-date" class="form-control">
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="addTask()">Create Task</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openTaskModal() {
+        document.getElementById("task-modal").classList.add("active");
+    }
+
+    function closeTaskModal() {
+        document.getElementById("task-modal").classList.remove("active");
+    }
+
+    function getStatusBadge(status) {
+        if (status === "DONE") return `<span class="badge badge-done">Done</span>`;
+        if (status === "IN_PROGRESS") return `<span class="badge badge-progress">In Progress</span>`;
+        if (status === "IN_REVIEW") return `<span class="badge badge-review">In Review</span>`;
+        return `<span class="badge badge-todo">To Do</span>`;
+    }
+
+    function getPriorityBadge(priority) {
+        if (priority === "HIGH") return `<span class="badge badge-danger">High</span>`;
+        if (priority === "CRITICAL") return `<span class="badge badge-danger">Critical</span>`;
+        if (priority === "LOW") return `<span class="badge badge-done">Low</span>`;
+        return `<span class="badge badge-active">Medium</span>`;
+    }
+
+    function addTask() {
+        const title = document.getElementById("task-title").value.trim();
+        const description = document.getElementById("task-description").value.trim();
+        const status = document.getElementById("task-status").value;
+        const priority = document.getElementById("task-priority").value;
+        const date = document.getElementById("task-date").value;
+
+        if (!title) {
+            alert("Please enter task title");
+            return;
+        }
+
+        const tbody = document.getElementById("task-table-body");
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>
+                <strong>${title}</strong>
+                <br>
+                <span style="color:var(--text-muted); font-size:12px;">${description || "No description"}</span>
+            </td>
+            <td>${getStatusBadge(status)}</td>
+            <td>${getPriorityBadge(priority)}</td>
+            <td>You</td>
+            <td>${date || "—"}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Delete</button></td>
+        `;
+
+        tbody.appendChild(row);
+
+        document.getElementById("task-title").value = "";
+        document.getElementById("task-description").value = "";
+        document.getElementById("task-status").value = "TODO";
+        document.getElementById("task-priority").value = "MEDIUM";
+        document.getElementById("task-date").value = "";
+
+        closeTaskModal();
+    }
+</script>
+
+</body>
+</html>

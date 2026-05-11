@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board • TaskFlow Pro</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">T</div>
+            <div>
+                <div class="logo-text">TaskFlow Pro</div>
+                <div class="logo-sub">Workspace</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">
+                📊 Dashboard
+            </a>
+
+            <a href="projects.html" class="nav-link">
+                📁 Projects
+            </a>
+
+            <a href="tasks.html" class="nav-link">
+                ✅ Tasks
+            </a>
+
+            <a href="kanban.html" class="nav-link active">
+                🗂 Kanban
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="page-header">
+            <div>
+                <h1>Kanban Board</h1>
+                <p>Visualize your workflow</p>
+            </div>
+        </div>
+
+        <div class="kanban-board">
+
+            <div class="kanban-column">
+                <h3>Pending</h3>
+
+                <div class="task-card">
+                    <h4>Create login page</h4>
+                    <p>Build responsive authentication UI</p>
+                </div>
+
+                <div class="task-card">
+                    <h4>Setup MySQL</h4>
+                    <p>Configure database connection</p>
+                </div>
+            </div>
+
+            <div class="kanban-column">
+                <h3>In Progress</h3>
+
+                <div class="task-card">
+                    <h4>JWT Authentication</h4>
+                    <p>Implement Spring Security</p>
+                </div>
+            </div>
+
+            <div class="kanban-column">
+                <h3>Completed</h3>
+
+                <div class="task-card">
+                    <h4>Project Structure</h4>
+                    <p>Backend and frontend setup completed</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

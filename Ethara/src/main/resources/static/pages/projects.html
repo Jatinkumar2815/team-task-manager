@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Projects — TaskFlow Pro</title>
+    <link rel="stylesheet" href="../css/style.css"/>
+    <style>
+        .projects-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+          gap: 18px;
+        }
+        .project-card {
+          background: var(--bg-card);
+          border: 1px solid var(--border);
+          border-radius: var(--radius);
+          padding: 20px;
+          cursor: pointer;
+          transition: var(--transition);
+          position: relative;
+          overflow: hidden;
+        }
+        .project-card::before {
+          content: '';
+          position: absolute;
+          left: 0; top: 0; bottom: 0;
+          width: 3px;
+          background: var(--accent);
+          transform: scaleY(0);
+          transition: transform 0.2s ease;
+        }
+        .project-card:hover { border-color: var(--border-light); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .project-card:hover::before { transform: scaleY(1); }
+        .project-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+        .project-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .project-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .project-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .project-meta { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
+        .project-meta-item { display: flex; align-items: center; gap: 5px; }
+        .project-actions { display: flex; gap: 6px; }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">T</div>
+            <div><div class="logo-text">TaskFlow Pro</div><div class="logo-sub">Workspace</div></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Overview</div>
+            <a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+            <div class="nav-section-label" style="margin-top:12px;">Work</div>
+            <a href="projects.html" class="nav-link active"><span class="nav-icon">📁</span> Projects</a>
+            <a href="tasks.html" class="nav-link"><span class="nav-icon">✅</span> All Tasks</a>
+            <a href="kanban.html" class="nav-link"><span class="nav-icon">🗂</span> Kanban Board</a>
+            <div class="nav-section-label" id="admin-section-label" style="margin-top:12px;display:none;">Admin</div>
+            <a href="users.html" class="nav-link" id="admin-users-link" style="display:none;"><span class="nav-icon">👥</span> Users</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-card" onclick="logout()">
+                <div class="avatar" id="nav-avatar">U</div>
+                <div class="user-info"><div class="user-name" id="nav-username">Loading...</div><div class="user-role" id="nav-userrole">—</div></div>
+                <span style="color:var(--text-muted);font-size:14px;">↩</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">Projects</div>
+                <div class="topbar-subtitle">Manage your team projects</div>
+            </div>
+            <div class="topbar-actions">
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" id="project-search" placeholder="Search projects..." oninput="filterProjects()"/>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('project-modal')">+ New Project</button>
+            </div>
+        </div>
+
+        <div class="page">
+            <div class="filter-tabs" style="margin-bottom:20px;">
+                <button class="filter-tab active" onclick="setFilter('ALL', this)">All</button>
+                <button class="filter-tab" onclick="setFilter('ACTIVE', this)">Active</button>
+                <button class="filter-tab" onclick="setFilter('COMPLETED', this)">Completed</button>
+                <button class="filter-tab" onclick="setFilter('ON_HOLD', this)">On Hold</button>
+            </div>
+
+            <div id="projects-container">
+                <div class="loading-state"><div class="loading-spinner"></div><span>Loading projects...</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Project Modal -->
+<div class="modal-overlay" id="project-modal" onclick="handleOverlayClick(event, 'project-modal')">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title" id="project-modal-title">New Project</h3>
+            <button class="modal-close" onclick="closeModal('project-modal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="alert alert-error" id="project-error"></div>
+            <div class="form-group">
+                <label class="form-label">Project Name <span class="required">*</span></label>
+                <input type="text" class="form-control" id="proj-name" placeholder="e.g. E-Commerce Platform" required/>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" id="proj-desc" placeholder="Describe the project objectives..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-control" id="proj-status">
+                    <option value="ACTIVE">Active</option>
+                    <option value="ON_HOLD">On Hold</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="ARCHIVED">Archived</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Add Team Members</label>
+                <select class="form-control" id="proj-members" multiple style="min-height:100px;">
+                </select>
+                <span style="font-size:11px; color:var(--text-muted); margin-top:4px; display:block;">Hold Ctrl/Cmd to select multiple</span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('project-modal')">Cancel</button>
+            <button class="btn btn-primary" onclick="saveProject()" id="save-project-btn">Create Project</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="delete-modal" onclick="handleOverlayClick(event, 'delete-modal')">
+    <div class="modal" style="max-width:380px;">
+        <div class="modal-header">
+            <h3 class="modal-title">Delete Project</h3>
+            <button class="modal-close" onclick="closeModal('delete-modal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <p style="color:var(--text-secondary);">Are you sure you want to delete <strong id="delete-project-name" style="color:var(--text-primary);"></strong>? This will also delete all tasks within this project. This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('delete-modal')">Cancel</button>
+            <button class="btn btn-danger" onclick="confirmDelete()" id="confirm-delete-btn">Delete Project</button>
+        </div>
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+    if (!Auth.requireAuth()) {}
+    updateNavbar();
+    if (Auth.isAdmin()) {
+      document.getElementById('admin-section-label').style.display = '';
+      document.getElementById('admin-users-link').style.display = '';
+    }
+
+    let allProjects = [];
+    let currentFilter = 'ALL';
+    let editingProjectId = null;
+    let deletingProjectId = null;
+    const ICONS = ['📁', '🚀', '💼', '🛠', '📱', '🌐', '🎯', '📊', '🔧', '🎨'];
+
+    async function loadProjects() {
+      try {
+        allProjects = await API.getProjects();
+        await loadUsersForSelect();
+        renderProjects();
+      } catch (err) {
+        document.getElementById('projects-container').innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>${err.message}</p></div>`;
+      }
+    }
+
+    async function loadUsersForSelect() {
+      try {
+        const users = await API.getAllUsers();
+        const currentUser = Auth.getUser();
+        const select = document.getElementById('proj-members');
+        select.innerHTML = users
+          .filter(u => u.id != currentUser.id)
+          .map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`)
+          .join('');
+      } catch(e) {}
+    }
+
+    function filterProjects() {
+      const q = document.getElementById('project-search').value.toLowerCase();
+      let filtered = allProjects;
+      if (currentFilter !== 'ALL') filtered = filtered.filter(p => p.status === currentFilter);
+      if (q) filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q));
+      renderProjectGrid(filtered);
+    }
+
+    function setFilter(filter, el) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      filterProjects();
+    }
+
+    function renderProjects() { filterProjects(); }
+
+    function renderProjectGrid(projects) {
+      const container = document.getElementById('projects-container');
+      if (projects.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">📁</div><div class="empty-title">No projects found</div><p class="empty-desc">Create your first project to get started with task management.</p><button class="btn btn-primary" onclick="openNewProjectModal()">+ Create Project</button></div>`;
+        return;
+      }
+      container.innerHTML = `<div class="projects-grid">${projects.map((p, i) => `
+        <div class="project-card" onclick="viewProject(${p.id})">
+          <div class="project-card-header">
+            <div style="display:flex;gap:12px;align-items:center;flex:1;min-width:0;">
+              <div class="project-icon">${ICONS[i % ICONS.length]}</div>
+              <div style="min-width:0;">
+                <div class="project-title">${p.name}</div>
+                ${statusBadge(p.status)}
+              </div>
+            </div>
+            <div class="project-actions" onclick="event.stopPropagation()">
+              <button class="btn btn-ghost btn-icon btn-sm" onclick="openEditProject(${p.id})" title="Edit">✏️</button>
+              <button class="btn btn-ghost btn-icon btn-sm" onclick="openDeleteProject(${p.id}, '${escapeHtml(p.name)}')" title="Delete">🗑</button>
+            </div>
+          </div>
+          <p class="project-desc">${p.description || 'No description provided.'}</p>
+          <div class="project-meta">
+            <div class="project-meta-item">👤 ${p.owner?.name || 'Unknown'}</div>
+            <div class="project-meta-item">👥 ${p.memberCount || 0} members</div>
+            <div class="project-meta-item">📅 ${formatDate(p.createdAt)}</div>
+          </div>
+        </div>`).join('')}</div>`;
+    }
+
+    function escapeHtml(str) { return str?.replace(/</g,'&lt;').replace(/>/g,'&gt;') || ''; }
+
+    function openNewProjectModal() {
+      editingProjectId = null;
+      document.getElementById('project-modal-title').textContent = 'New Project';
+      document.getElementById('save-project-btn').textContent = 'Create Project';
+      document.getElementById('proj-name').value = '';
+      document.getElementById('proj-desc').value = '';
+      document.getElementById('proj-status').value = 'ACTIVE';
+      Array.from(document.getElementById('proj-members').options).forEach(o => o.selected = false);
+      document.getElementById('project-error').classList.remove('show');
+      openModal('project-modal');
+    }
+
+    function openEditProject(id) {
+      const p = allProjects.find(p => p.id === id);
+      if (!p) return;
+      editingProjectId = id;
+      document.getElementById('project-modal-title').textContent = 'Edit Project';
+      document.getElementById('save-project-btn').textContent = 'Save Changes';
+      document.getElementById('proj-name').value = p.name;
+      document.getElementById('proj-desc').value = p.description || '';
+      document.getElementById('proj-status').value = p.status;
+      document.getElementById('project-error').classList.remove('show');
+      openModal('project-modal');
+    }
+
+    async function saveProject() {
+      const name = document.getElementById('proj-name').value.trim();
+      if (!name) { showFieldError('project-error', 'Project name is required'); return; }
+
+      const memberIds = Array.from(document.getElementById('proj-members').selectedOptions).map(o => parseInt(o.value));
+      const payload = {
+        name,
+        description: document.getElementById('proj-desc').value.trim(),
+        status: document.getElementById('proj-status').value,
+        memberIds
+      };
+
+      const btn = document.getElementById('save-project-btn');
+      btn.textContent = 'Saving...'; btn.disabled = true;
+
+      try {
+        if (editingProjectId) {
+          await API.updateProject(editingProjectId, payload);
+          showToast('Project updated successfully!', 'success');
+        } else {
+          await API.createProject(payload);
+          showToast('Project created!', 'success');
+        }
+        closeModal('project-modal');
+        loadProjects();
+      } catch (err) {
+        showFieldError('project-error', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = editingProjectId ? 'Save Changes' : 'Create Project';
+      }
+    }
+
+    function showFieldError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function openDeleteProject(id, name) {
+      deletingProjectId = id;
+      document.getElementById('delete-project-name').textContent = name;
+      openModal('delete-modal');
+    }
+
+    async function confirmDelete() {
+      const btn = document.getElementById('confirm-delete-btn');
+      btn.textContent = 'Deleting...'; btn.disabled = true;
+      try {
+        await API.deleteProject(deletingProjectId);
+        showToast('Project deleted.', 'success');
+        closeModal('delete-modal');
+        loadProjects();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.textContent = 'Delete Project'; btn.disabled = false;
+      }
+    }
+
+    function viewProject(id) {
+      window.location.href = `project-detail.html?id=${id}`;
+    }
+
+    function handleOverlayClick(e, id) {
+      if (e.target === e.currentTarget) closeModal(id);
+    }
+
+    // Override openModal to handle new project button
+    document.querySelector('[onclick="openModal(\'project-modal\')"]').onclick = openNewProjectModal;
+
+    loadProjects();
+</script>
+</body>
+</html>

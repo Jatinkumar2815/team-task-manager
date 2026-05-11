@@ -1,0 +1,44 @@
+<!-- SHARED SIDEBAR — included via JS into all inner pages -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-mark">T</div>
+        <div>
+            <div class="logo-text">TaskFlow Pro</div>
+            <div class="logo-sub">Workspace</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a href="dashboard.html" class="nav-link" data-page="dashboard">
+            <span class="nav-icon">📊</span> Dashboard
+        </a>
+
+        <div class="nav-section-label" style="margin-top:12px;">Work</div>
+        <a href="projects.html" class="nav-link" data-page="projects">
+            <span class="nav-icon">📁</span> Projects
+        </a>
+        <a href="tasks.html" class="nav-link" data-page="tasks">
+            <span class="nav-icon">✅</span> All Tasks
+        </a>
+        <a href="kanban.html" class="nav-link" data-page="kanban">
+            <span class="nav-icon">🗂</span> Kanban Board
+        </a>
+
+        <div class="nav-section-label" id="admin-section-label" style="margin-top:12px; display:none;">Admin</div>
+        <a href="users.html" class="nav-link" data-page="users" id="admin-users-link" style="display:none;">
+            <span class="nav-icon">👥</span> Users
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-card" onclick="logout()">
+            <div class="avatar" id="nav-avatar">U</div>
+            <div class="user-info">
+                <div class="user-name" id="nav-username">Loading...</div>
+                <div class="user-role" id="nav-userrole">—</div>
+            </div>
+            <span style="color:var(--text-muted); font-size:14px;">↩</span>
+        </div>
+    </div>
+</aside>
